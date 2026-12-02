@@ -17,11 +17,7 @@ export HF_HUB_OFFLINE=1
 export OMP_NUM_THREADS=2
 export MKL_NUM_THREADS=2
 
-# The timeout owns the worker process group. The external reservation still has
-# to be stopped in Qualia. Never run this command on an unbounded reservation.
-watchdog=(timeout --signal=TERM --kill-after=20s 85m)
-if [[ ${RETAKE_OUTER_DEADLINE:-0} == 1 ]]; then watchdog=(); fi
-if ! "${watchdog[@]}" bash -c '
+if ! bash -c '
   set -euo pipefail
   python_bin=$1
   bank=$2
@@ -39,7 +35,7 @@ if ! "${watchdog[@]}" bash -c '
     speaker=${speakers[$gpu]}
     CUDA_VISIBLE_DEVICES=${devices[$gpu]} "$python_bin" scripts/run_retake_paper.py "$bank" "$run" \
       --engine qwen --model-dir "$model" --speaker-model "$speaker_model" \
-      --speakers "$speaker" --max-minutes 80 --batch-size "${RETAKE_BATCH_SIZE:-8}" \
+      --speakers "$speaker" --batch-size "${RETAKE_BATCH_SIZE:-8}" \
       --reference-diagnostics \
       >"$run/worker-$speaker.log" 2>&1 &
     pids+=("$!")
@@ -52,7 +48,7 @@ if ! "${watchdog[@]}" bash -c '
   done
   exit "$failed"
 ' bash "$python_bin" "$bank" "$model" "$speaker_model" "$run"; then
-  echo "At least one lane failed or reached the deadline. Read worker logs in $run." >&2
+  echo "At least one lane failed. Read worker logs in $run." >&2
   exit 1
 fi
 "$python_bin" scripts/report_retake_paper.py "$run" "$run"

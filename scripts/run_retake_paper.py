@@ -299,7 +299,7 @@ def load_bank(bank):
 
 def run(args):
     start = monotonic()
-    deadline = start + args.max_minutes * 60
+    deadline = None if args.max_minutes is None else start + args.max_minutes * 60
     manifest = load_bank(args.bank)
     embed, evaluate = make_evaluator(args.speaker_model)
     pairs = NATIVE + CROSSED if args.engine == "qwen" else NATIVE
@@ -363,8 +363,8 @@ def run(args):
                             raise ValueError(f"Cached audio checksum mismatch for {wav.name}.")
                         shutil.copyfile(original, wav)
             elif isinstance(engine, Moss):
-                remaining = deadline - monotonic()
-                if remaining <= 0:
+                remaining = None if deadline is None else deadline - monotonic()
+                if remaining is not None and remaining <= 0:
                     raise TimeoutError("Run time exhausted before starting the MOSS phase.")
                 started = monotonic()
                 lines = engine.render_batch(jobs, remaining)
@@ -376,7 +376,7 @@ def run(args):
                 results = []
                 with ThreadPoolExecutor(max_workers=1) as scoring_lane:
                     while cursor < len(jobs):
-                        if monotonic() >= deadline:
+                        if deadline is not None and monotonic() >= deadline:
                             raise TimeoutError("Run time exhausted between renders.")
                         batch = jobs[cursor:cursor + engine.batch_size]
                         started = monotonic()
@@ -429,13 +429,14 @@ if __name__ == "__main__":
     parser.add_argument("--worker", type=Path)
     parser.add_argument("--reuse-wavs", type=Path, help="Rescore a matching completed run.")
     parser.add_argument("--speakers", nargs="+", choices=SPEAKERS, default=SPEAKERS)
-    parser.add_argument("--max-minutes", type=int, default=85)
+    parser.add_argument("--max-minutes", type=int, help="Optional worker limit in minutes")
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--reference-diagnostics", action="store_true")
     args = parser.parse_args()
     if ((not args.reuse_wavs and (not args.model_dir or (args.engine == "moss" and not args.worker)))
-            or args.max_minutes <= 0 or not 1 <= args.batch_size <= 32
+            or (args.max_minutes is not None and args.max_minutes <= 0)
+            or not 1 <= args.batch_size <= 32
             or (args.reference_diagnostics and args.engine != "qwen")
             or len(set(args.speakers)) != len(args.speakers)):
-        parser.error("Provide models/worker or a cached run. Use a positive deadline and unique speakers.")
+        parser.error("Provide models/worker or a cached run. Use unique speakers and a positive limit if supplied.")
     run(args)

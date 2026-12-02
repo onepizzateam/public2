@@ -6,7 +6,7 @@ Run from a Linux terminal with four visible CUDA GPUs, network access, and writa
 curl -fsSLo retake.sh https://raw.githubusercontent.com/onepizzateam/public2/main/scripts/bootstrap_public_retake.sh && bash retake.sh
 ```
 
-The script pulls this repository into `.retake-remote/source`, sets up a Python 3.12 environment, caches the pinned models, and writes results under `.retake-remote/results/`. Set `RETAKE_ROOT` to use another persistent path. The default command includes setup in its 85-minute process deadline. GPU reservation billing is controlled by your provider. Release the reservation when the run finishes.
+The script pulls this repository into `.retake-remote/source`, sets up a Python 3.12 environment, caches the pinned models, and writes results under `.retake-remote/results/`. Set `RETAKE_ROOT` to use another persistent path. Setup and workers run to completion by default. GPU reservation billing is controlled by your provider. Release the reservation when the run finishes.
 
 To do the downloads and install on a cheaper machine first, save the same script and run `bash retake.sh --stage-only` on the same persistent volume. The regular command then reuses the caches.
 

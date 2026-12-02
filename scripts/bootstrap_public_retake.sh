@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ ${1:-} == --inside-budget ]]; then
-  shift
-elif [[ ${1:-} != --stage-only ]]; then
-  exec timeout --signal=TERM --kill-after=20s 85m bash "$0" --inside-budget "$@"
-fi
 mode=${1:---run}
 if [[ "$mode" != --run && "$mode" != --stage-only ]]; then
   echo "Usage: bash retake.sh [--stage-only]" >&2
@@ -96,6 +91,5 @@ mkdir -p "$root/results"
 run="$root/results/$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)"
 printf 'Worker logs and results: %s\n' "$run"
 export PYTHON="$python_bin"
-export RETAKE_OUTER_DEADLINE=1
 bash scripts/run_retake_paper_a100.sh bank/bank.json "$model" "$speaker_model" "$run"
 printf 'Finished: %s/paper-results.md\n' "$run"
