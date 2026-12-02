@@ -1,0 +1,6 @@
+av==19.0.2
+ctranslate2==4.9.1
+faster-whisper==1.2.1
+jiwer==4.0.0
+numpy==2.5.5
+sherpa-onnx==1.13.3

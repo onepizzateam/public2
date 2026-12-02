@@ -1,0 +1,123 @@
+"""Regression checks for pre-capture choice and the paired estimands."""
+
+import unittest
+from dataclasses import dataclass
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock
+
+from report_retake_paper import factorial, paired_report
+from retake_paper_bank import PROBES, SPEAKERS, TARGETS
+from run_retake_paper import CROSSED, DIAGNOSTIC, NATIVE, Qwen, decision, diagnostic_audio
+
+
+def score(errors, cosine=0.6):
+    return {"errors": errors, "words": 10, "deletions": errors,
+            "tail_delete": False, "failed": False, "cosine": cosine,
+            "similarities": dict.fromkeys("ab", cosine)}
+
+
+class RetakePaperTests(unittest.TestCase):
+    def setUp(self):
+        clips = {"a": "An empty desk", "b": "Three long roads",
+                 "c": "Five peaches", "d": "Small gray dog waited quietly by the bridge"}
+        self.clips = {name: {"text": text, "seconds": 5} for name, text in clips.items()}
+        self.probes = {pair: [score(0) for _ in PROBES] for pair in NATIVE + CROSSED}
+        self.probes[("a", "a")] = [score(1), score(0)]
+
+    def test_request_uses_incumbent_only_and_routes_have_equal_option_count(self):
+        self.probes[("c", "c")] = [score(2), score(0)]
+        self.probes[("a", "c")] = [score(0), score(0)]
+        self.probes[("c", "a")] = [score(0), score(0)]
+        for rows in self.probes.values():
+            for row in rows:
+                row.pop("cosine")  # Independent score anchor is absent during selection.
+        choices = decision(self.clips, self.probes, True)["a"]
+        self.assertEqual(choices["coverage_single"][0], "d")
+        self.assertEqual(choices["guided_single"], ("c", ("a", "a")))
+        self.assertEqual(choices["guided_split"], ("c", ("a", "c")))
+        self.assertEqual(choices["guided_split_reverse"], ("c", ("c", "a")))
+
+    def test_factorial_and_complete_paper_tables(self):
+        native = {''.join(pair): [score(2) for _ in TARGETS] for pair in NATIVE}
+        crossed = {''.join(pair): [score(0 if pair[0] in "ab" else 1) for _ in TARGETS]
+                   for pair in CROSSED}
+        scores = {**native, **crossed}
+        diagnostic = {pair: [score(2), score(2)] for pair in DIAGNOSTIC}
+        reports = [{"engine": "qwen", "speaker": speaker, "bank_sha256": "fixture",
+                    "decision_protocol": "starter-only-probes-v1", "clips": self.clips,
+                    "decisions": decision(self.clips, self.probes, True, diagnostic),
+                    "diagnostic_probes": {"".join(pair): rows for pair, rows in diagnostic.items()},
+                    "probes": {"".join(pair): rows for pair, rows in self.probes.items()},
+                    "targets": scores} for speaker in SPEAKERS]
+        estimates = factorial(reports[0])["wer"]
+        self.assertAlmostEqual(estimates["codec_text"], -0.05)
+        self.assertAlmostEqual(estimates["embedding"], 0.05)
+        self.assertAlmostEqual(estimates["interaction"], 0.3)
+        with TemporaryDirectory() as folder:
+            output = Path(folder)
+            paired_report(reports, output)
+            self.assertIn("Forced conditioning intervention",
+                          (output / "paper-results.md").read_text(encoding="utf-8"))
+            self.assertIn("selective_minus_random_matched",
+                          (output / "paper-results.md").read_text(encoding="utf-8"))
+            self.assertTrue((output / "paired-states.csv").is_file())
+            scores.pop("ac")
+            with self.assertRaisesRegex(ValueError, "complete the locked matrix"):
+                paired_report(reports, output)
+
+    def test_qwen_swaps_only_embedding_and_preserves_diagonal_object(self):
+        @dataclass
+        class Prompt:
+            ref_spk_embedding: str
+            ref_code: str
+            ref_text: str
+
+        engine = Qwen.__new__(Qwen)
+        engine.torch = Mock()
+        engine.soundfile = Mock()
+        engine.model = Mock()
+        engine.model.generate_voice_clone.return_value = ([[]], 24000)
+        engine.prompts = {"a": Prompt("embedding a", "codec a", "text a"),
+                          "c": Prompt("embedding c", "codec c", "text c")}
+        engine.model.generate_voice_clone.return_value = ([[], []], 24000)
+        engine.render_batch([(("a", "c"), "New text", Path("mock.wav")),
+                             (("c", "c"), "Other text", Path("other.wav"))])
+        kwargs = engine.model.generate_voice_clone.call_args.kwargs
+        hybrid, diagonal = kwargs["voice_clone_prompt"]
+        self.assertEqual(hybrid, Prompt("embedding a", "codec c", "text c"))
+        self.assertIs(diagonal, engine.prompts["c"])
+        self.assertEqual(kwargs["text"], ["New text", "Other text"])
+        self.assertFalse(kwargs["do_sample"])
+
+    def test_batch_oom_retries_in_order_and_reduces_future_batch_size(self):
+        class Oom(Exception):
+            pass
+
+        engine = Qwen.__new__(Qwen)
+        engine.torch = Mock(OutOfMemoryError=Oom)
+        engine.batch_size = 4
+        seen = []
+
+        def render(batch):
+            if len(batch) > 2:
+                raise Oom()
+            seen.extend(batch)
+
+        engine.render_batch = render
+        engine.render_with_oom_retry(list(range(4)))
+        self.assertEqual(seen, list(range(4)))
+        self.assertEqual(engine.batch_size, 2)
+
+    def test_filter_preserves_duration_and_removes_high_frequency(self):
+        import numpy as np
+
+        t = np.arange(1600) / 16000
+        low = np.sin(2 * np.pi * 1000 * t)
+        high = np.sin(2 * np.pi * 4500 * t)
+        actual = diagnostic_audio(low + high)
+        np.testing.assert_allclose(actual, low, atol=1e-5)
+
+
+if __name__ == "__main__":
+    unittest.main()

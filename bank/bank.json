@@ -1,0 +1,163 @@
+{
+  "protocol": "retake-enrollment-v1",
+  "archive_sha256": "39fde525e59672dc6d1551919b1478f724438a95aa55f874b576be21967e6c23",
+  "probes": [
+    "Five fresh peaches fell beside the yellow bicycle.",
+    "The small gray dog waited quietly by the bridge."
+  ],
+  "targets": [
+    "Please send the blue folder to the front desk before lunch.",
+    "The driver checked the mirrors and moved through the narrow gate.",
+    "I can bring three clean towels when we reach the station."
+  ],
+  "speakers": {
+    "1089": {
+      "a": {
+        "id": "1089-134691-0022",
+        "file": "1089-134691-0022.wav",
+        "text": "HE STOOD STILL IN DEFERENCE TO THEIR CALLS AND PARRIED THEIR BANTER WITH EASY WORDS",
+        "seconds": 5.635,
+        "sha256": "6bd200548edced04025726014eaf43af1d46f2a6d7e2f07d646685602f2413f2"
+      },
+      "b": {
+        "id": "1089-134686-0032",
+        "file": "1089-134686-0032.wav",
+        "text": "HE IS CALLED AS YOU KNOW THE APOSTLE OF THE INDIES",
+        "seconds": 4.09,
+        "sha256": "209ff141d5f38222d39b0c177d11271cb0fdf38ae0f03bb72305eb3f77543cab"
+      },
+      "c": {
+        "id": "1089-134686-0037",
+        "file": "1089-134686-0037.wav",
+        "text": "IN THE SILENCE THEIR DARK FIRE KINDLED THE DUSK INTO A TAWNY GLOW",
+        "seconds": 5.21,
+        "sha256": "8b160c9198bde2e6ca1234f840fd997d80bff1f869ab818815ddf558f92f4218"
+      },
+      "d": {
+        "id": "1089-134686-0004",
+        "file": "1089-134686-0004.wav",
+        "text": "NUMBER TEN FRESH NELLY IS WAITING ON YOU GOOD NIGHT HUSBAND",
+        "seconds": 5.2150625,
+        "sha256": "62fa78c06e5a74d08d38ab3e899eb3115810a4f33769389a2c6b498f01d5deb1"
+      },
+      "anchor": {
+        "id": "1089-134686-0007",
+        "file": "1089-134686-0007.wav",
+        "text": "A COLD LUCID INDIFFERENCE REIGNED IN HIS SOUL",
+        "seconds": 4.275,
+        "sha256": "2cff67acc90735509fb83be543636b224e12711f24dcea765077ae4bbe455a48"
+      }
+    },
+    "1284": {
+      "a": {
+        "id": "1284-1180-0004",
+        "file": "1284-1180-0004.wav",
+        "text": "WHEN THEY WERE OUTSIDE UNC SIMPLY LATCHED THE DOOR AND STARTED UP THE PATH",
+        "seconds": 4.285,
+        "sha256": "cdb0465214aa50b1d7f40ad5e49c76257c1239487a54c7561a96fd3b36bf767a"
+      },
+      "b": {
+        "id": "1284-1180-0011",
+        "file": "1284-1180-0011.wav",
+        "text": "I AM MY DEAR AND ALL STRANGERS ARE WELCOME TO MY HOME",
+        "seconds": 4.275,
+        "sha256": "50f136f6c476b374cbad82d408d1a6c3137e9cbc747c8c5ae8c04382a529c292"
+      },
+      "c": {
+        "id": "1284-1180-0031",
+        "file": "1284-1180-0031.wav",
+        "text": "AT THE EMERALD CITY WHERE OUR PRINCESS OZMA LIVES GREEN IS THE POPULAR COLOR",
+        "seconds": 4.825,
+        "sha256": "db64bd0909af2af062b2e292f2c8ad3e87d8afc1d7a7c2b026ecc9b71d950810"
+      },
+      "d": {
+        "id": "1284-1180-0012",
+        "file": "1284-1180-0012.wav",
+        "text": "WE HAVE COME FROM A FAR LONELIER PLACE THAN THIS A LONELIER PLACE",
+        "seconds": 4.88,
+        "sha256": "429272ad6f3da6fe00291b8bcd4e694e3b35298221d24bb51579fc3d9b52dfb9"
+      },
+      "anchor": {
+        "id": "1284-1181-0007",
+        "file": "1284-1181-0007.wav",
+        "text": "SHE POURED INTO THE DISH A QUANTITY FROM EACH OF THESE BOTTLES",
+        "seconds": 4.04,
+        "sha256": "3f401585d2ec42c28b584ef5862ba53d5b1f84c9b0f698ec675d76cc399faf2d"
+      }
+    },
+    "1995": {
+      "a": {
+        "id": "1995-1826-0019",
+        "file": "1995-1826-0019.wav",
+        "text": "COTTON IS A WONDERFUL THING IS IT NOT BOYS SHE SAID RATHER PRIMLY",
+        "seconds": 5.25,
+        "sha256": "4b7b501c17ad0ab47973899a1c2a988d8ff67cc4dfb8900b1d6abfce6bb06d61"
+      },
+      "b": {
+        "id": "1995-1826-0002",
+        "file": "1995-1826-0002.wav",
+        "text": "JOHN TAYLOR WHO HAD SUPPORTED HER THROUGH COLLEGE WAS INTERESTED IN COTTON",
+        "seconds": 4.605,
+        "sha256": "7b0ea3927d6e0a471c4bf3325f9d4e25a1c3437726941406de1bd14b35d8127c"
+      },
+      "c": {
+        "id": "1995-1836-0013",
+        "file": "1995-1836-0013.wav",
+        "text": "MARY TAYLOR HOWEVER RELATED THE TALE OF ZORA TO MISSUS GREY'S PRIVATE EAR LATER",
+        "seconds": 5.3,
+        "sha256": "b092b7620effca07dcc241f5dd111466ec19333ecb4a45641d860c7f103c0e4e"
+      },
+      "d": {
+        "id": "1995-1837-0029",
+        "file": "1995-1837-0029.wav",
+        "text": "HE DARTED THROUGH THE TREES AND PAUSED A TALL MAN STRONGLY BUT SLIMLY MADE",
+        "seconds": 5.58,
+        "sha256": "4b32802f687896e6c086a6d57ea73ae31dd75a69564270af5ebf9fde0f9b7a39"
+      },
+      "anchor": {
+        "id": "1995-1836-0011",
+        "file": "1995-1836-0011.wav",
+        "text": "POSITIVELY HEROIC ADDED CRESSWELL AVOIDING HIS SISTER'S EYES",
+        "seconds": 4.705,
+        "sha256": "8e536c3b1cca33c30ee98aa476e76ad361d8505c32d74ca8c00dfd40d70747c2"
+      }
+    },
+    "1580": {
+      "a": {
+        "id": "1580-141084-0021",
+        "file": "1580-141084-0021.wav",
+        "text": "ON THE PALM WERE THREE LITTLE PYRAMIDS OF BLACK DOUGHY CLAY",
+        "seconds": 4.01,
+        "sha256": "68e35206608ba5105fc94e52afa78493f5cd464062874f02137683bc3f241903"
+      },
+      "b": {
+        "id": "1580-141083-0024",
+        "file": "1580-141083-0024.wav",
+        "text": "YOU LEFT HIM IN A CHAIR YOU SAY WHICH CHAIR BY THE WINDOW THERE",
+        "seconds": 4.48,
+        "sha256": "69e50c5bd571e73e2d7383c758c66d2cf7e22299f94f8c1af747ea338a6ac2af"
+      },
+      "c": {
+        "id": "1580-141083-0045",
+        "file": "1580-141083-0045.wav",
+        "text": "HE WAS STILL SUFFERING FROM THIS SUDDEN DISTURBANCE OF THE QUIET ROUTINE OF HIS LIFE",
+        "seconds": 4.36,
+        "sha256": "8477f145185093bf59988b6e6d6519a1dd09ef3e523e33cbe8734fc3163ce8d2"
+      },
+      "d": {
+        "id": "1580-141084-0034",
+        "file": "1580-141084-0034.wav",
+        "text": "WELL WELL DON'T TROUBLE TO ANSWER LISTEN AND SEE THAT I DO YOU NO INJUSTICE",
+        "seconds": 4.49,
+        "sha256": "98da7ae0cdcfc4f24ac4e8d44ad6f84fae48317d0dcf4cbc1ec39ecfc95ddd49"
+      },
+      "anchor": {
+        "id": "1580-141084-0003",
+        "file": "1580-141084-0003.wav",
+        "text": "NO NAMES PLEASE SAID HOLMES AS WE KNOCKED AT GILCHRIST'S DOOR",
+        "seconds": 4.1,
+        "sha256": "4eaf332aa7436bf182de3ac3e5873dad7c4a8df75c6ba9c5bd87f5e7b95dba15"
+      }
+    }
+  }
+}
