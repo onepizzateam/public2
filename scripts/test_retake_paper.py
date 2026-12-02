@@ -4,11 +4,13 @@ import unittest
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import Mock
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+import json
 
 from report_retake_paper import factorial, paired_report
 from retake_paper_bank import PROBES, SPEAKERS, TARGETS
-from run_retake_paper import CROSSED, DIAGNOSTIC, NATIVE, Qwen, decision, diagnostic_audio
+from run_retake_paper import CROSSED, DIAGNOSTIC, NATIVE, Qwen, decision, diagnostic_audio, run
 
 
 def score(errors, cosine=0.6):
@@ -117,6 +119,44 @@ class RetakePaperTests(unittest.TestCase):
         high = np.sin(2 * np.pi * 4500 * t)
         actual = diagnostic_audio(low + high)
         np.testing.assert_allclose(actual, low, atol=1e-5)
+
+    def test_qwen_lane_batches_probes_and_targets_with_diagnostics(self):
+        speaker = SPEAKERS[0]
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            bank = root / "bank.json"
+            bank.write_text("{}", encoding="utf-8")
+            clips = {name: {**clip, "path": root / f"{name}.wav"}
+                     for name, clip in self.clips.items()}
+            clips["anchor"] = {"path": root / "anchor.wav"}
+            output = root / "output"
+            engine = Mock(batch_size=8, identity={})
+            batches = []
+
+            def generate(jobs):
+                batches.append(len(jobs))
+                for _, _, wav in jobs:
+                    wav.write_bytes(b"mock wave")
+
+            def evaluate(wav, text, references):
+                expected = {"a", "b"} if wav.name.startswith("probe") else {"anchor"}
+                self.assertEqual(set(references), expected)
+                if expected == {"anchor"}:
+                    self.assertTrue((output / speaker / "decisions.json").is_file())
+                return score(0)
+
+            engine.render_with_oom_retry.side_effect = generate
+            args = SimpleNamespace(engine="qwen", bank=bank, output=output, speakers=[speaker],
+                                   reuse_wavs=None, model_dir=root, speaker_model=root / "evaluator",
+                                   reference_diagnostics=True, max_minutes=1, batch_size=8)
+            with (patch("run_retake_paper.load_bank", return_value={speaker: clips}),
+                  patch("run_retake_paper.make_evaluator", return_value=(lambda _: object(), evaluate)),
+                  patch("run_retake_paper.Qwen", return_value=engine)):
+                run(args)
+            self.assertEqual(batches, [8] * 8 + [4])
+            report = json.loads((output / speaker / "report.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(report["diagnostic_probes"]), 4)
+            self.assertEqual(len(report["targets"]), 12)
 
 
 if __name__ == "__main__":

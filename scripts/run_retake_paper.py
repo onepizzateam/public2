@@ -1,6 +1,7 @@
 """Render the locked Retake factorial, freeze decisions, and export evidence."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from importlib.metadata import version
 import json
@@ -333,6 +334,14 @@ def run(args):
             jobs = [(pair, text, folder / f"{stage}-{''.join(pair)}-{index}.wav")
                     for pair in phase_pairs for index, text in enumerate(texts)]
             print(f"{speaker}: {stage} matrix, {len(jobs)} cells", flush=True)
+            references = starters if stage == "probe" else {"anchor": anchor}
+
+            def score_job(job, render_seconds=None):
+                _, text, wav = job
+                return {**evaluate(wav, text, references),
+                        "wav_sha256": sha256(wav) if wav.is_file() else None,
+                        "render_seconds": render_seconds}
+
             timing = {}
             if args.reuse_wavs:
                 records = saved["probes" if stage == "probe" else "targets"]
@@ -362,29 +371,33 @@ def run(args):
                 publish_json(folder / f"{stage}-timing.json",
                              {"wall_seconds": monotonic() - started, "worker_lines": lines})
             else:
-                lines = []
                 cursor = 0
                 batches = []
-                while cursor < len(jobs):
-                    if monotonic() >= deadline:
-                        raise TimeoutError("Run time exhausted between renders.")
-                    batch = jobs[cursor:cursor + engine.batch_size]
-                    started = monotonic()
-                    engine.render_with_oom_retry(batch)
-                    elapsed = monotonic() - started
-                    batches.append({"wall_seconds": elapsed, "files": [wav.name for _, _, wav in batch]})
-                    cursor += len(batch)
+                results = []
+                with ThreadPoolExecutor(max_workers=1) as scoring_lane:
+                    while cursor < len(jobs):
+                        if monotonic() >= deadline:
+                            raise TimeoutError("Run time exhausted between renders.")
+                        batch = jobs[cursor:cursor + engine.batch_size]
+                        started = monotonic()
+                        engine.render_with_oom_retry(batch)
+                        elapsed = monotonic() - started
+                        batches.append({"wall_seconds": elapsed, "files": [wav.name for _, _, wav in batch]})
+                        results.extend(scoring_lane.submit(score_job, job) for job in batch)
+                        cursor += len(batch)
+                    metrics = {pair: [] for pair in phase_pairs}
+                    for (pair, _, _), result in zip(jobs, results, strict=True):
+                        metrics[pair].append(result.result())
                 publish_json(folder / f"{stage}-timing.json", {"batches": batches})
+                return metrics
             for line, (_, _, wav) in zip(lines, jobs):
                 elapsed = re.search(r"\belapsed_ms=(\d+)\b", line)
                 if elapsed:
                     timing[wav.name] = int(elapsed[1]) / 1000
             metrics = {pair: [] for pair in phase_pairs}
-            references = starters if stage == "probe" else {"anchor": anchor}
-            for pair, text, wav in jobs:
-                metrics[pair].append({**evaluate(wav, text, references),
-                                      "wav_sha256": sha256(wav) if wav.is_file() else None,
-                                      "render_seconds": timing.get(wav.name)})
+            for job in jobs:
+                pair, _, wav = job
+                metrics[pair].append(score_job(job, timing.get(wav.name)))
             return metrics
 
         probes = phase("probe", PROBES)
