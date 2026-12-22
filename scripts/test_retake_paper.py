@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 import json
 
 from report_retake_paper import factorial, paired_report
+from cpu_enrollment import freeze
 from retake_paper_bank import PROBES, SPEAKERS, TARGETS
 from run_retake_paper import CROSSED, DIAGNOSTIC, NATIVE, Qwen, decision, diagnostic_audio, run
 
@@ -53,6 +54,7 @@ class RetakePaperTests(unittest.TestCase):
                     "probes": {"".join(pair): rows for pair, rows in self.probes.items()},
                     "targets": scores} for speaker in SPEAKERS]
         estimates = factorial(reports[0])["wer"]
+        reports[0]["decisions"]["a"]["diagnostic_selective"] = ("c", ("a", "c"), 4)
         self.assertAlmostEqual(estimates["codec_text"], -0.05)
         self.assertAlmostEqual(estimates["embedding"], 0.05)
         self.assertAlmostEqual(estimates["interaction"], 0.3)
@@ -64,9 +66,27 @@ class RetakePaperTests(unittest.TestCase):
             self.assertIn("selective_minus_random_matched",
                           (output / "paper-results.md").read_text(encoding="utf-8"))
             self.assertTrue((output / "paired-states.csv").is_file())
+            results = json.loads((output / "paper-results.json").read_text())
+            random_budget = results["aggregate"]["diagnostic_random_matched"]["diagnostic_renders"]
+            self.assertEqual(random_budget, results["aggregate"]["diagnostic_selective"]["diagnostic_renders"])
+            for panel in results["speaker_results"].values():
+                self.assertEqual(panel["diagnostic_random_matched"]["diagnostic_renders"], random_budget)
             scores.pop("ac")
             with self.assertRaisesRegex(ValueError, "complete the locked matrix"):
                 paired_report(reports, output)
+
+    def test_cpu_fold_excludes_evaluation_speaker(self):
+        panels = {speaker: [{key: {**score(0), "similarities": dict.fromkeys("abcd", 0.6)}
+                             for key in "abcd"} for _ in PROBES] for speaker in SPEAKERS}
+        decisions = {speaker: decision(self.clips, self.probes, False) for speaker in SPEAKERS}
+        before = freeze(panels, decisions)
+        held = SPEAKERS[0]
+        for row in panels[held]:
+            row["a"]["errors"] = 3
+        after = freeze(panels, decisions)
+        self.assertNotIn(held, after[held]["train"])
+        self.assertEqual(before[held]["weights"], after[held]["weights"])
+        self.assertNotEqual(before[SPEAKERS[1]]["weights"], after[SPEAKERS[1]]["weights"])
 
     def test_qwen_swaps_only_embedding_and_preserves_diagonal_object(self):
         @dataclass

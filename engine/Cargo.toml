@@ -1,0 +1,13 @@
+[package]
+name = "audionow-moss-worker"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+futures-util = "0.3"
+hound = "3.5"
+moss-tts-nano = "=0.1.1"
+# Later prereleases changed the async tensor lifetime API used by this engine.
+ort = "=2.0.0-rc.12"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

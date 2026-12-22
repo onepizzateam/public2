@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=${RETAKE_ROOT:?Set RETAKE_ROOT to the persistent workspace directory}
+export HF_HOME="${HF_HOME:-$root/huggingface}"
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export CUDA_VISIBLE_DEVICES=""
+export PATH="$root/bin:$HOME/.cargo/bin:$PATH"
+export CARGO_TARGET_DIR="$root/cpu-build"
+worker="$CARGO_TARGET_DIR/release/audionow-moss-worker"
+
+if ! command -v uv >/dev/null; then
+  curl -fsSL https://astral.sh/uv/install.sh | env UV_UNMANAGED_INSTALL="$root/bin" sh
+fi
+if [[ ! -x "$root/cpu-env/bin/python" ]]; then
+  uv venv --python 3.12 "$root/cpu-env"
+fi
+py="$root/cpu-env/bin/python"
+if [[ -n "${RETAKE_WORKER:-}" ]]; then
+  worker=$RETAKE_WORKER
+  [[ -x "$worker" ]]
+else
+  if ! command -v cargo >/dev/null; then
+    curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --no-modify-path
+  fi
+  if ! command -v cc >/dev/null || ! pkg-config --exists openssl; then
+    if [[ $(id -u) == 0 ]] && command -v apt-get >/dev/null; then
+      apt-get update -qq
+      apt-get install -y --no-install-recommends build-essential pkg-config libssl-dev
+    elif [[ -z "${OPENSSL_LIB_DIR:-}" ]]; then
+      echo 'Install build-essential pkg-config libssl-dev or set RETAKE_WORKER to a compiled worker.' >&2
+      exit 1
+    fi
+  fi
+  cargo build --locked --release --manifest-path engine/Cargo.toml &
+  build_pid=$!
+fi
+uv pip install --python "$py" -r scripts/retake-pilot-requirements.txt
+if [[ ! -f "$root/eres2net.onnx" ]]; then
+  curl -fsSL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_sv_en_voxceleb_16k.onnx -o "$root/eres2net.part"
+  mv "$root/eres2net.part" "$root/eres2net.onnx"
+fi
+"$py" scripts/stage_cpu.py "$root"
+if [[ -n "${build_pid:-}" ]]; then wait "$build_pid"; fi
+if [[ ${1:-} == --stage-only ]]; then
+  echo "CPU assets ready in $root"
+  exit 0
+fi
+export HF_HUB_OFFLINE=1
+run="$root/results/moss-$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)"
+echo "CPU results: $run"
+"$py" scripts/run_retake_paper.py bank/bank.json "$run" --engine moss \
+  --worker "$worker" --model-dir "$root/models" --speaker-model "$root/eres2net.onnx"
+"$py" scripts/report_retake_paper.py "$run" "$run"
+"$py" scripts/cpu_enrollment.py bank/bank.json "$run" "$root/eres2net.onnx"
+cat "$run/cpu-comparison/paper-results.md"

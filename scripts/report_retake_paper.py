@@ -36,6 +36,8 @@ def echo_rate(rows, reference):
 def paired_report(reports, output):
     engine = reports[0]["engine"]
     names = ["first", "fixed_single", "coverage_single", "guided_single", "uniform_single"]
+    if "cross_probe_ridge" in reports[0]["decisions"]["a"]:
+        names.extend(("always_replace", "balanced_gate", "ridge_no_gate", "cross_probe_ridge"))
     if engine == "qwen":
         names += ["fixed_split", "coverage_split", "guided_split", "uniform_split"]
         names += ["coverage_split_reverse", "guided_split_reverse"]
@@ -45,6 +47,12 @@ def paired_report(reports, output):
     has_diagnostic = diagnostic_flags.pop()
     if has_diagnostic:
         names += ["diagnostic_always", "diagnostic_selective", "diagnostic_random_matched"]
+        # Average over uniform allocations of the total second-probe budget.
+        # Every state gets the same probability, independent of its own response.
+        second_fraction = mean(
+            choices["diagnostic_selective"][2] == 4
+            for report in reports for choices in report["decisions"].values()
+        )
     expected = {"".join(pair) for pair in (NATIVE + CROSSED if engine == "qwen" else NATIVE)}
     panel, state_rows, warnings = {}, [], []
     for report in reports:
@@ -67,19 +75,29 @@ def paired_report(reports, output):
             for name in names:
                 keys = ([name.replace("uniform", f"random_{take}") for take in CANDIDATES]
                         if name.startswith("uniform") else [name])
+                weights = [1 / len(keys)] * len(keys)
                 if name == "diagnostic_random_matched":
-                    keys = ["diagnostic_random_single", "diagnostic_random_reverse"]
+                    keys = ["diagnostic_random_single", "diagnostic_random_reverse", "diagnostic_always"]
+                    weights = [(1 - second_fraction) / 2] * 2 + [second_fraction]
+                    if any(choices[key][2] != 2 for key in keys[:2]):
+                        raise ValueError("Legacy random controls need recomputation from probes.")
                 options = [choices[key] for key in keys]
                 metrics = [outcomes["".join(option[1])] for option in options]
-                values = {key: (mean(row[key] for row in metrics)
-                                if all(row[key] is not None for row in metrics) else None)
-                          for key in metrics[0]}
+
+                def weighted(values):
+                    terms = [(weight, value) for weight, value in zip(weights, values, strict=True)
+                             if weight > 0]
+                    if any(value is None for _, value in terms):
+                        return None
+                    return sum(weight * value for weight, value in terms)
+
+                values = {key: weighted(row[key] for row in metrics) for key in metrics[0]}
                 entry = {"speaker": speaker, "starter": start, "policy": name,
                          "requests": ",".join(option[0] or "-" for option in options),
                          "routes": ",".join("".join(option[1]) for option in options),
-                         "spoken_seconds": mean(report["clips"][option[0]]["seconds"]
+                         "spoken_seconds": weighted(report["clips"][option[0]]["seconds"]
                                                 if option[0] else 0 for option in options),
-                         "diagnostic_renders": mean(option[2] if len(option) == 3 else 0
+                         "diagnostic_renders": weighted(option[2] if len(option) == 3 else 0
                                                     for option in options), **values}
                 state_rows.append(entry)
                 per_policy[name].append(entry)
@@ -110,6 +128,12 @@ def paired_report(reports, output):
         contrasts["full_minus_coverage_split"] = {
             speaker: p["guided_split"]["wer"] - p["coverage_split"]["wer"] for speaker, p in panel.items()
         }
+    if "cross_probe_ridge" in names:
+        for control in ("guided_single", "balanced_gate"):
+            contrasts[f"cross_probe_ridge_minus_{control}"] = {
+                speaker: p["cross_probe_ridge"]["wer"] - p[control]["wer"]
+                for speaker, p in panel.items()
+            }
     if has_diagnostic:
         contrasts["selective_minus_random_matched"] = {
             speaker: p["diagnostic_selective"]["wer"] - p["diagnostic_random_matched"]["wer"]

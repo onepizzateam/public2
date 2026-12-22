@@ -126,9 +126,7 @@ def decision(clips, probe, split, diagnostic=None):
                 *(always_action if use_second else diagnostic_action(first)), 4 if use_second else 2
             )
             for name in pressure:
-                policies[f"diagnostic_random_{name}"] = (
-                    *(always_action if use_second else diagnostic_action(name)), 4 if use_second else 2
-                )
+                policies[f"diagnostic_random_{name}"] = (*diagnostic_action(name), 2)
         result[start] = policies
     return result
 
