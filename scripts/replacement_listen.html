@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retake · Blind listening</title>
+<style>
+  * { box-sizing:border-box }
+  body { background:#fff9f3; color:#362723; font:16px/1.45 system-ui; margin:0 }
+  main { max-width:710px; margin:auto; padding:24px 18px }
+  header, nav { display:flex; align-items:center; justify-content:space-between; gap:8px }
+  strong { font-size:22px; letter-spacing:-1px }
+  strong::before { content:'∿'; background:#ff927e; padding:0 6px; margin-right:7px; border-radius:8px }
+  h1 { font:normal clamp(24px,4vw,32px)/1.18 Georgia,serif; margin:16px 0 }
+  audio { width:100%; height:42px; display:block; margin:5px 0 }
+  section { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:12px 0 }
+  article { background:white; padding:12px; border:1px solid #e7d9ce; border-radius:15px; min-width:0 }
+  fieldset { border:0; padding:0; margin:14px 0 }
+  legend { padding:0 0 6px; font-weight:600 }
+  .choices { display:flex; gap:6px }
+  label { flex:1; position:relative }
+  input { opacity:0; position:absolute }
+  span,button { display:block; border:1px solid #cabbb5; border-radius:10px; text-align:center; padding:9px; background:white; font:inherit; cursor:pointer; color:inherit }
+  input:checked + span { background:#ffab9b; border-color:#773b30 }
+  input:focus-visible + span { outline:3px solid #772e23 }
+  #next { background:#352421; color:white; padding-inline:22px }
+  button:disabled { opacity:.45; cursor:default }
+  p { font-size:14px; color:#725a53 }
+  @media(max-width:560px) {section {grid-template-columns:1fr} .choices {flex-wrap:wrap} label {min-width:42%} }
+</style>
+<main>
+  <header><strong>Retake</strong><div id="count" aria-live="polite"></div></header>
+  <p>Play the reference for the speaker’s voice. Compare A and B against the sentence below.</p>
+  <article>Reference voice<audio id="reference" aria-label="Reference voice" controls></audio></article>
+  <h1 id="sentence"></h1>
+  <section>
+    <article>A<audio id="A" aria-label="Version A" controls></audio></article>
+    <article>B<audio id="B" aria-label="Version B" controls></audio></article>
+  </section>
+  <form id="questions"></form>
+  <nav><button id="back">Back</button><button id="next">Next</button></nav>
+  <p id="status" role="status">Your answers stay in this tab until you download them at the end.</p>
+</main>
+<script>
+const sheet = REPLACE_SESSION_DATA;
+const answers = sheet.trials.map(() => ({}));
+const prompts = {
+  resemblance: "Which sounds more like the reference speaker?",
+  naturalness: "Which sounds more natural?",
+  completeness: "Which version said every word?"
+};
+const element = id => document.getElementById(id);
+const players = ["reference", "A", "B"].map(element);
+for (const player of players) {
+  player.onplay = () => players.filter(other => other !== player).forEach(other => other.pause());
+}
+let index = 0;
+function update() {
+  element("next").disabled = Object.keys(answers[index]).length !== Object.keys(prompts).length;
+}
+function show() {
+  const trial = sheet.trials[index];
+  element("count").textContent = "Pair " + (index + 1) + " of " + answers.length;
+  element("sentence").textContent = trial.text;
+  for (const player of players) player.src = trial[player.id];
+  element("back").disabled = index === 0;
+  element("next").textContent = index === answers.length - 1 ? "Download answers" : "Next";
+  const form = element("questions");
+  form.replaceChildren();
+  for (const [key, text] of Object.entries(prompts)) {
+    const group = document.createElement("fieldset");
+    const legend = document.createElement("legend");
+    legend.textContent = text;
+    const choices = document.createElement("div");
+    choices.className = "choices";
+    const options = key === "completeness" ? ["A","B","Both","Neither","Unsure"] : ["A","B","Tie","Unsure"];
+    for (const value of options) {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = key;
+      input.checked = answers[index][key] === value;
+      input.onchange = () => { answers[index][key] = value; update(); };
+      const caption = document.createElement("span");
+      caption.textContent = value;
+      label.append(input, caption);
+      choices.append(label);
+    }
+    group.append(legend, choices);
+    form.append(group);
+  }
+  update();
+}
+element("back").onclick = () => { index--; show(); };
+element("next").onclick = () => {
+  if (index < answers.length - 1) {
+    index++;
+    show();
+    return;
+  }
+  const file = new Blob([JSON.stringify({session:sheet.session, answers}, null, 2)], {type:"application/json"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "retake-answers-" + sheet.session + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  element("status").textContent = "Check your downloads for " + link.download + ". You can review your choices and download again.";
+};
+show();
+</script>
+</html>

@@ -36,18 +36,19 @@ def publish_json(path, value):
     pending.replace(path)
 
 
-def lock(archive, output):
+def lock(archive, output, *, speakers=SPEAKERS, probes=PROBES, targets=TARGETS,
+         protocol="retake-enrollment-v1"):
     if sha256(archive) != ARCHIVE_SHA:
         raise ValueError("Expected the original OpenSLR LibriSpeech test-clean archive.")
     output.mkdir(parents=True, exist_ok=False)
-    manifest = {"protocol": "retake-enrollment-v1", "archive_sha256": ARCHIVE_SHA,
-                "probes": PROBES, "targets": TARGETS, "speakers": {}}
+    manifest = {"protocol": protocol, "archive_sha256": ARCHIVE_SHA,
+                "probes": probes, "targets": targets, "speakers": {}}
     texts = {}
     with tarfile.open(archive, "r|gz") as bank:
         sources = {}
         for member in bank:
             match = re.fullmatch(r"LibriSpeech/test-clean/(\d+)/(\d+)/([^/]+)", member.name)
-            if not match or not member.isfile() or match[1] not in SPEAKERS:
+            if not match or not member.isfile() or match[1] not in speakers:
                 continue
             if match[3].endswith(".trans.txt"):
                 for line in bank.extractfile(member).read().decode("utf-8").splitlines():
@@ -55,9 +56,9 @@ def lock(archive, output):
                     texts[name] = text
             elif match[3].endswith(".flac"):
                 sources[Path(match[3]).stem] = bank.extractfile(member).read()
-        for speaker in SPEAKERS:
+        for speaker in speakers:
             choices = []
-            transcripts = {words(text) for text in PROBES + TARGETS}
+            transcripts = {words(text) for text in probes + targets}
             for name in sorted(sources, key=stable):
                 if not name.startswith(f"{speaker}-") or name not in texts:
                     continue

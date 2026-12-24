@@ -1,0 +1,376 @@
+{
+  "protocol": {
+    "primary": "speaker mean WER of guided replacement minus keeping the starter",
+    "secondary": [
+      "fixed c",
+      "coverage replacement",
+      "uniform replacement",
+      "deletions",
+      "cosine"
+    ],
+    "bank_sha256": "423e908a5f2fc350318ded7eabf08917f64e9a880d9edf591fbf2f2b252fef49",
+    "worker_sha256": "65ea46616a462b690f13b7e26969cc84b29605a9f15116a51755f1655a689a94",
+    "speaker_sha256": "c4947caf150b8502fdd75bbe4089b971ab1ec42e90ee3ba547faca2cde44d9ee",
+    "script_sha256": "d494c4d698669da4107353db41424e14eba82bab8c19ddf4ca599010a68024df",
+    "speakers": [
+      "61",
+      "237",
+      "260",
+      "5683"
+    ],
+    "probes": [
+      "The ferry leaves before sunrise.",
+      "Did you close the kitchen window?"
+    ],
+    "targets": [
+      "Please leave the parcel inside the porch.",
+      "She never said the ticket was free.",
+      "We changed trains just after midnight."
+    ]
+  },
+  "aggregate": {
+    "keep": {
+      "wer": 0.05,
+      "deletion_rate": 0.01875,
+      "tail_rate": 0.041666666666666664,
+      "cosine": 0.36646919225251984,
+      "cosine_n": 3,
+      "failures": 0,
+      "extra_s": 0.0
+    },
+    "fixed": {
+      "wer": 0.05,
+      "deletion_rate": 0.0,
+      "tail_rate": 0,
+      "cosine": 0.43032681329030753,
+      "cosine_n": 3,
+      "failures": 0,
+      "extra_s": 4.7225
+    },
+    "coverage": {
+      "wer": 0.05,
+      "deletion_rate": 0.0,
+      "tail_rate": 0,
+      "cosine": 0.424418837027736,
+      "cosine_n": 3,
+      "failures": 0,
+      "extra_s": 4.831250000000001
+    },
+    "uniform": {
+      "wer": 0.05,
+      "deletion_rate": 0.0,
+      "tail_rate": 0,
+      "cosine": 0.42351239022205817,
+      "cosine_n": 3,
+      "failures": 0,
+      "extra_s": 4.831250000000001
+    },
+    "guided": {
+      "wer": 0.05,
+      "deletion_rate": 0.0,
+      "tail_rate": 0,
+      "cosine": 0.4263249361528738,
+      "cosine_n": 3,
+      "failures": 0,
+      "extra_s": 4.823125
+    }
+  },
+  "speakers": {
+    "61": {
+      "keep": {
+        "wer": 0.025,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.3925395727280467,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 0.0
+      },
+      "fixed": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.4682233095804355,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 4.67
+      },
+      "coverage": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.5069227632506306,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 4.775
+      },
+      "guided": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.48757303641553307,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 4.7225
+      },
+      "uniform": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.48757303641553307,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 4.7225
+      }
+    },
+    "237": {
+      "keep": {
+        "wer": 0.025,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.2657273888384366,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 0.0
+      },
+      "fixed": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.38197709798844176,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 4.365
+      },
+      "coverage": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.38197709798844176,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 4.365
+      },
+      "guided": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.38197709798844176,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 4.365
+      },
+      "uniform": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.38421397593300355,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 4.407500000000001
+      }
+    },
+    "260": {
+      "keep": {
+        "wer": 0.025,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.400493339226367,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 0.0
+      },
+      "fixed": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.43924399735793285,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 4.73
+      },
+      "coverage": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.43924399735793285,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 4.73
+      },
+      "guided": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.40388676197310047,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 5.08
+      },
+      "uniform": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.42156537966551666,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 4.905
+      }
+    },
+    "5683": {
+      "keep": {
+        "wer": 0.125,
+        "deletion_rate": 0.075,
+        "tail_rate": 0.16666666666666666,
+        "cosine": 0.40711646821722913,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 0.0
+      },
+      "fixed": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.43186284823442006,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 5.125
+      },
+      "coverage": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.36953148951393866,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 5.455
+      },
+      "guided": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.43186284823442006,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 5.125
+      },
+      "uniform": {
+        "wer": 0.05,
+        "deletion_rate": 0.0,
+        "tail_rate": 0,
+        "cosine": 0.4006971688741794,
+        "cosine_n": 3,
+        "failures": 0,
+        "extra_s": 5.29
+      }
+    }
+  },
+  "choices": {
+    "61": {
+      "a": {
+        "keep": "a",
+        "fixed": "c",
+        "coverage": "d",
+        "guided": "c"
+      },
+      "b": {
+        "keep": "b",
+        "fixed": "c",
+        "coverage": "d",
+        "guided": "d"
+      }
+    },
+    "237": {
+      "a": {
+        "keep": "a",
+        "fixed": "c",
+        "coverage": "c",
+        "guided": "c"
+      },
+      "b": {
+        "keep": "b",
+        "fixed": "c",
+        "coverage": "c",
+        "guided": "c"
+      }
+    },
+    "260": {
+      "a": {
+        "keep": "a",
+        "fixed": "c",
+        "coverage": "c",
+        "guided": "d"
+      },
+      "b": {
+        "keep": "b",
+        "fixed": "c",
+        "coverage": "c",
+        "guided": "d"
+      }
+    },
+    "5683": {
+      "a": {
+        "keep": "a",
+        "fixed": "c",
+        "coverage": "d",
+        "guided": "c"
+      },
+      "b": {
+        "keep": "b",
+        "fixed": "c",
+        "coverage": "d",
+        "guided": "c"
+      }
+    }
+  },
+  "wer_changes": {
+    "keep": {
+      "61": 0.025,
+      "237": 0.025,
+      "260": 0.025,
+      "5683": -0.075
+    },
+    "fixed": {
+      "61": 0.0,
+      "237": 0.0,
+      "260": 0.0,
+      "5683": 0.0
+    },
+    "coverage": {
+      "61": 0.0,
+      "237": 0.0,
+      "260": 0.0,
+      "5683": 0.0
+    },
+    "uniform": {
+      "61": 0.0,
+      "237": 0.0,
+      "260": 0.0,
+      "5683": 0.0
+    }
+  },
+  "guidance_changed_request": 5,
+  "renderer_timing": {
+    "median_two_probe_seconds": 20.863,
+    "median_warm_rtf": 2.576517210144927,
+    "median_first_target_seconds": 28.317,
+    "median_later_target_seconds": 7.963
+  },
+  "primary_mean_excluding_speaker": {
+    "61": -0.008333333333333331,
+    "237": -0.008333333333333331,
+    "260": -0.008333333333333331,
+    "5683": 0.025
+  },
+  "post_hoc_best_alternate_wer": {
+    "61": 0.05,
+    "237": 0.05,
+    "260": 0.05,
+    "5683": 0.05
+  },
+  "unique_render_errors_by_line": [
+    0,
+    0,
+    16
+  ]
+}

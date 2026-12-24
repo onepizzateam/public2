@@ -8,6 +8,27 @@ curl -fsSLo retake.sh https://raw.githubusercontent.com/onepizzateam/public2/mai
 
 The script pulls this repository into `.retake-remote/source`, sets up a Python 3.12 environment, caches the pinned models, and writes results under `.retake-remote/results/`. Set `RETAKE_ROOT` to use another persistent path. Use `bash retake.sh --stage-only` to cache CPU assets. Set `RETAKE_WORKER` to reuse an existing compatible worker binary. A previously downloaded GPU-only bootstrap must be downloaded again.
 
+## Independent CPU replacement experiment
+
+**Outcome on the first held-out panel.** Guided replacement and keeping the initial clip tied at 5.00% Whisper WER and 6.25% Zipformer WER. Both alternates received the same Whisper WER for every speaker, and one scoring sentence accounted for all 16 word errors. Whisper could not distinguish any forced-replacement strategy here. Zipformer favored plain text coverage descriptively. The guided arm had higher anchor cosine than keeping the starter, but a fixed alternate scored slightly higher still. Two probes cost a median 20.86 seconds of CPU worker time on the test machine under concurrent load. There is no demonstrated reason to impose that wait on every user.
+
+Run the held-out panel with a second recognizer on Linux. This command downloads the [LibriSpeech test-clean archive](https://www.openslr.org/12) and verifies its SHA-256. Omit `RETAKE_CHECK_ASR=1` to skip the additional 112 MB model.
+
+```bash
+curl -fsSLo retake.sh https://raw.githubusercontent.com/onepizzateam/public2/main/scripts/bootstrap_public_retake.sh && RETAKE_CHECK_ASR=1 bash retake.sh --holdout
+```
+
+The runner creates a separate bank of four speakers with new probe and scoring texts. It chooses two starting clips and two alternate clips per speaker. The alternates match each other within 350 ms and two words. A fifth recording is reserved for judging speaker similarity. Each starter gets two diagnostic renders. Before scoring, the policy chooses between the two **transcripts** using within-word character trigrams and probe error rates. Then the worker renders three target lines for each of the four possible references once. This yields 16 probes and 48 scoring files. Policies share those files, and the two starts share the same alternatives. There are four independent speakers.
+
+Read the [paired results](evidence/holdout/holdout.md) and the [post hoc ASR check](evidence/holdout/asr-check.md). The primary question is whether always replacing the starter with the requested read improves WER. The uniform and coverage controls isolate how much the choice adds. This experiment uses existing readings. It cannot predict whether a person will read a newly written line as intended. It evaluates a frozen synthesizer and a deterministic request rule. The learned selector below is a separate development experiment.
+
+Open `listen.html` in the resulting folder locally. The eight randomized pairs cover both starts for each speaker, rotating scoring sentences in a fixed order before shuffling. Rate likeness, naturalness and completeness independently. Keep `private-assignment.json` with the run. To tally the downloaded answers from the original launch directory, set `RUN` to the printed CPU results path and `ANSWERS` to the downloaded file.
+
+```bash
+root=${RETAKE_ROOT:-"$PWD/.retake-remote"}
+"$root/cpu-env/bin/python" "$root/source/scripts/listen_replacement.py" "$RUN" --answers "$ANSWERS"
+```
+
 ## CPU training experiment
 
 The Rust worker batches eight probes and twelve scoring renders per speaker in separate phases, sharing one model load per batch. Each phase groups jobs by reference. Across four speakers this costs 80 renders. The postprocessor reads only the probe WAVs and frozen decisions to train a four-coefficient ridge selector. It compares the generated voice against both available takes, with the independent scoring anchor excluded. Features are paired differences in word error rate, deletion rate, mean resemblance and disagreement between the two resemblance scores. The training target is the change in error rate on a different probe line. Each fold trains on three speakers, then selects for the fourth. The TTS model stays frozen.
@@ -18,7 +39,9 @@ Find coefficients and choices in `cpu-folds.json` and the comparison in `cpu-com
 
 [Pocket TTS](https://kyutai.org/pocket-tts/) and [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) demonstrate CPU-scale cloning. [ONNX Runtime threading guidance](https://onnxruntime.ai/docs/performance/tune-performance/threading.html) motivates measuring contention before spawning additional renderer processes. The current CPU batch is sequential with model reuse. [Turetzky and Adi](https://arxiv.org/abs/2610.40372) already train reference rankers on synthesis outcomes. The candidate contribution here is predicting paired improvement across probes while controlling first-take bias at fixed recording cost. [CuteTTS](https://arxiv.org/abs/2608.08638) studies decoder distillation, a separate speed comparison that would require its own trained decoder.
 
-The [CPU comparison](evidence/cpu-comparison/paper-results.md) reuses 80 MOSS outputs from the same four-speaker panel that motivated the change. This is exploratory, even with speaker-held-out training. A confirmation panel must be independent. The fixed replacement baseline achieved the lowest observed average WER. Deployment requires measuring latency and testing blind resemblance.
+The [CPU comparison](evidence/cpu-comparison/paper-results.md) reuses 80 MOSS outputs from the same four-speaker panel that motivated the change. This is exploratory, even with speaker-held-out training. Forced replacement achieved the lowest observed average WER there. Compare policies within each panel because the new scoring sentences differ in difficulty and length.
+
+[Error-driven ASR personalization](https://arxiv.org/abs/2103.03142) already uses speaker-specific phoneme errors to request sentences under a recording budget. The open question for Retake is whether a cheap pre-recording predictor can estimate **the benefit of asking this speaker for this line over keeping their current voice**. A useful test must include stopping, equal-duration random requests, an audio-only ranker after recording, and a held-out assessment of likeness. Character overlap is a baseline for this question.
 
 ## Optional four-GPU comparison
 

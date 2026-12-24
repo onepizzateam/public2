@@ -34,7 +34,7 @@ def trigrams(text):
             for index in range(len(word) - 2)}
 
 
-def acquisition(candidate_texts, starter_text, incumbent):
+def acquisition(candidate_texts, starter_text, incumbent, probe_texts=PROBES):
     """Rank texts using incumbent failures, with ordinary coverage as fallback."""
     known = trigrams(starter_text)
     gaps = {take: trigrams(candidate_texts[take]) - known for take in CANDIDATES}
@@ -42,7 +42,7 @@ def acquisition(candidate_texts, starter_text, incumbent):
     coverage = max(CANDIDATES, key=lambda take: len(gaps[take]))
     guided = max(CANDIDATES, key=lambda take: (
         sum(weight * len(gaps[take] & trigrams(text))
-            for weight, text in zip(weights, PROBES, strict=True)),
+            for weight, text in zip(weights, probe_texts, strict=True)),
         len(gaps[take]),
     ))
     return coverage, guided

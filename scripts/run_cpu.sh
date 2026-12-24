@@ -48,6 +48,22 @@ fi
 export HF_HUB_OFFLINE=1
 run="$root/results/moss-$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)"
 echo "CPU results: $run"
+if [[ ${1:-} == --holdout ]]; then
+  archive="$root/test-clean.tar.gz"
+  if [[ ! -f "$archive" ]]; then
+    curl -fsSL --retry 3 https://www.openslr.org/resources/12/test-clean.tar.gz -o "$archive.part"
+    mv "$archive.part" "$archive"
+  fi
+  "$py" scripts/validate_replacement.py "$archive" "$run" "$worker" "$root/models" "$root/eres2net.onnx"
+  "$py" scripts/report_replacement.py "$run"
+  "$py" scripts/listen_replacement.py "$run"
+  cat "$run/holdout.md"
+  if [[ ${RETAKE_CHECK_ASR:-0} == 1 ]]; then
+    "$py" scripts/check_replacement_asr.py "$run" "$root/zipformer-small.tar.bz2"
+    cat "$run/asr-check.md"
+  fi
+  exit 0
+fi
 "$py" scripts/run_retake_paper.py bank/bank.json "$run" --engine moss \
   --worker "$worker" --model-dir "$root/models" --speaker-model "$root/eres2net.onnx"
 "$py" scripts/report_retake_paper.py "$run" "$run"

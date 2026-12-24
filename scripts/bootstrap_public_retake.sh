@@ -3,8 +3,8 @@ set -euo pipefail
 
 mode=${1:---cpu}
 case "$mode" in
-  --cpu|--stage-only|--gpu|--stage-gpu) ;;
-  *) echo 'Usage: bash retake.sh [--cpu|--stage-only|--gpu|--stage-gpu]' >&2; exit 2 ;;
+  --cpu|--holdout|--stage-only|--gpu|--stage-gpu) ;;
+  *) echo 'Usage: bash retake.sh [--cpu|--holdout|--stage-only|--gpu|--stage-gpu]' >&2; exit 2 ;;
 esac
 root=${RETAKE_ROOT:-"$PWD/.retake-remote"}
 mkdir -p "$root"
