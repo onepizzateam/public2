@@ -56,6 +56,14 @@ benchmark_outputs() {
     cat "$run/voice-audit.md"
   fi
 }
+if [[ ${1:-} == --crossed ]]; then
+  uv pip install --python "$py" cmudict==1.1.3
+  "$py" scripts/arctic_bank.py "$run"
+  "$py" scripts/arctic_render.py "$run" "$worker" "$root/models" evidence/acquisition/model.json
+  "$py" scripts/arctic_score.py "$run" "$root"
+  cat "$run/scores.md"
+  exit 0
+fi
 if [[ ${1:-} == --holdout || ${1:-} == --acquire ]]; then
   archive="$root/test-clean.tar.gz"
   if [[ ! -f "$archive" ]]; then
