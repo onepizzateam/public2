@@ -48,6 +48,14 @@ fi
 export HF_HUB_OFFLINE=1
 run="$root/results/moss-$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)"
 echo "CPU results: $run"
+benchmark_outputs() {
+  if [[ ${RETAKE_BENCHMARK:-0} == 1 ]]; then
+    "$py" scripts/benchmark_voice.py "$run" "$root" "$@"
+    "$py" scripts/benchmark_completion.py "$run" "$root/zipformer-small.tar.bz2" "$@"
+    "$py" scripts/report_voice.py "$run"
+    cat "$run/voice-audit.md"
+  fi
+}
 if [[ ${1:-} == --holdout ]]; then
   archive="$root/test-clean.tar.gz"
   if [[ ! -f "$archive" ]]; then
@@ -56,12 +64,15 @@ if [[ ${1:-} == --holdout ]]; then
   fi
   "$py" scripts/validate_replacement.py "$archive" "$run" "$worker" "$root/models" "$root/eres2net.onnx"
   "$py" scripts/report_replacement.py "$run"
-  "$py" scripts/listen_replacement.py "$run"
+  if [[ ${RETAKE_LISTEN:-0} == 1 ]]; then
+    "$py" scripts/listen_replacement.py "$run"
+  fi
   cat "$run/holdout.md"
   if [[ ${RETAKE_CHECK_ASR:-0} == 1 ]]; then
     "$py" scripts/check_replacement_asr.py "$run" "$root/zipformer-small.tar.bz2"
     cat "$run/asr-check.md"
   fi
+  benchmark_outputs
   exit 0
 fi
 "$py" scripts/run_retake_paper.py bank/bank.json "$run" --engine moss \
@@ -69,3 +80,4 @@ fi
 "$py" scripts/report_retake_paper.py "$run" "$run"
 "$py" scripts/cpu_enrollment.py bank/bank.json "$run" "$root/eres2net.onnx"
 cat "$run/cpu-comparison/paper-results.md"
+benchmark_outputs --dev-bank bank

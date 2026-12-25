@@ -22,7 +22,21 @@ The runner creates a separate bank of four speakers with new probe and scoring t
 
 Read the [paired results](evidence/holdout/holdout.md) and the [post hoc ASR check](evidence/holdout/asr-check.md). The primary question is whether always replacing the starter with the requested read improves WER. The uniform and coverage controls isolate how much the choice adds. This experiment uses existing readings. It cannot predict whether a person will read a newly written line as intended. It evaluates a frozen synthesizer and a deterministic request rule. The learned selector below is a separate development experiment.
 
-Open `listen.html` in the resulting folder locally. The eight randomized pairs cover both starts for each speaker, rotating scoring sentences in a fixed order before shuffling. Rate likeness, naturalness and completeness independently. Keep `private-assignment.json` with the run. To tally the downloaded answers from the original launch directory, set `RUN` to the printed CPU results path and `ANSWERS` to the downloaded file.
+## Automatic voice benchmarks
+
+Run the CPU audit without any listening task. Omit `--holdout` to score the development panel instead.
+
+```bash
+curl -fsSLo retake.sh https://raw.githubusercontent.com/onepizzateam/public2/main/scripts/bootstrap_public_retake.sh && RETAKE_BENCHMARK=1 bash retake.sh --holdout
+```
+
+The extra evaluation downloads about 580 MB of checksummed weights. It runs locally with ONNX Runtime. Three speaker encoders compare each target with a separate real recording. [UTMOS22](https://huggingface.co/OpenVoiceOS-Model-Exports/utmos-onnx) predicts subjective quality. [DNSMOS P.835](https://arxiv.org/abs/2110.01763) provides an additional check for signal degradation. The retry simulation uses Whisper to flag incomplete endings and Zipformer to measure subsequent intelligibility. Model scores do not establish listener preference.
+
+See the [held-out audit](evidence/holdout/voice-audit.md) and [development audit](evidence/development/voice-audit.md). Both use existing CPU renders. No benchmark scores were used to train the synthesizer.
+
+## Optional listening study
+
+Set `RETAKE_LISTEN=1` on the holdout command to create a local `listen.html`. The eight randomized pairs cover both starts for each speaker, rotating scoring sentences in a fixed order before shuffling. Keep `private-assignment.json` with the run. To tally the downloaded answers from the original launch directory, set `RUN` to the printed CPU results path and `ANSWERS` to the downloaded file.
 
 ```bash
 root=${RETAKE_ROOT:-"$PWD/.retake-remote"}
