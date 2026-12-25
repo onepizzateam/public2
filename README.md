@@ -1,5 +1,35 @@
 # Retake voice enrollment experiment
 
+## Can the first recording tell us which line a person should read?
+
+**Current verdict.** No demonstrated benefit from matching scripts to individuals. The better of two candidate recordings was consistent for 10 of 18 speakers across two target and anchor combinations. The contrast correlation was 0.370 (one-sided permutation p = 0.06536, speaker bootstrap interval −0.102 to 0.739). The locked kernel and its training-mean control both chose a0020 every time. The frozen text ranker chose a0019 every time, tying that fixed baseline. In a post hoc check, removing the population average changed requests but improved similarity by just 0.00057 over the same mix assigned randomly. Word error increased from 10.19% to 12.04%.
+
+The [locked comparison](evidence/crossed/lock.json) uses a fully crossed panel from the [CMU Arctic mirror](https://huggingface.co/datasets/MikhailT/cmu-arctic). All 18 speakers read the same starter (a0003), candidates (a0019, a0020) and evaluation anchors (a0010, a0012). Two new target sentences per candidate yield 72 CPU syntheses. The original ranker chose a0019 for all 18 speakers. That is a fixed script baseline on this panel.
+
+Run on Linux with the CPU prerequisites below. Audio and embeddings stay in the run directory or process memory. The cached-assets API must serve the pinned dataset revision.
+
+```bash
+curl -fsSLo retake.sh https://raw.githubusercontent.com/onepizzateam/public2/main/scripts/bootstrap_public_retake.sh && bash retake.sh --crossed
+```
+
+Read the [speaker contrast results](evidence/crossed/scores.md) and [sensitivity checks](evidence/crossed/robustness.md). The protocol was written locally before synthesis and published during execution. The secondary model uses other speakers' synthesis outcomes to learn which of two shared scripts to request from a starter embedding. This is a different prediction problem from [ranking existing recordings](https://arxiv.org/abs/2610.40372). The kernel estimator itself is standard. The test addresses one specific two-line menu and cannot establish generalization to arbitrary new scripts.
+
+### What the earlier comparison could measure
+
+The [prior-panel controls](evidence/crossed/controls.json) refit the pairwise predictor with candidate composition and length only. Under the same panel splits that model scored 0.3984 mean cosine. Averaging over every other speaker's starter in the same panel gave 0.4015. The original starter gave 0.4080. Swaps changed 22.6% of decisions on average across speakers. The swapped starter also changes transcript and duration, so the difference cannot be assigned to speaker identity. Run `python scripts/arctic_controls.py DATA` using the previous panel layout and signals below, with the crossed run under `DATA/arctic-v1`.
+
+### Separating script preference from take quality
+
+Let D(i,r,t) be the difference in synthesis similarity between lines C and D for speaker i, recording session r and target t. A simple variance model is
+
+```text
+D(i,r,t) = target mean(t) + persistent preference(i) + take effect(i,r) + noise(i,r,t)
+```
+
+With independent zero-mean components, covariance across two targets from the same session includes both preference variance and take variance. A second anchor changes the measurement but leaves the take unchanged. Across independent sessions and targets the shared component is persistent preference under these assumptions. Shared channel and environment effects would violate independence.
+
+A stronger test needs two independent reads per speaker and script, counterbalanced order, splitting by speaker and script pair, and a second synthesizer. Train on the first session of training speakers. Evaluate unseen speakers on independently recorded reads and held-out targets. Include the starter as a no-cost option, a globally learned script, duration-only and equal-cost random policies. Keep intelligibility, similarity, user recording time and inference latency separate. The two-target diagnostic oracle spends both recordings and cannot serve as the product policy.
+
 ## Guided sentence acquisition on CPU
 
 **Decision.** Keep the first recording by default. If another read is already wanted, the paired model is a promising inexpensive way to choose the next line. No evidence supports replacing the starter automatically.

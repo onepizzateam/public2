@@ -61,7 +61,9 @@ if [[ ${1:-} == --crossed ]]; then
   "$py" scripts/arctic_bank.py "$run"
   "$py" scripts/arctic_render.py "$run" "$worker" "$root/models" evidence/acquisition/model.json
   "$py" scripts/arctic_score.py "$run" "$root"
+  "$py" scripts/arctic_robustness.py "$run"
   cat "$run/scores.md"
+  cat "$run/robustness.md"
   exit 0
 fi
 if [[ ${1:-} == --holdout || ${1:-} == --acquire ]]; then
