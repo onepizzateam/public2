@@ -56,11 +56,22 @@ benchmark_outputs() {
     cat "$run/voice-audit.md"
   fi
 }
-if [[ ${1:-} == --holdout ]]; then
+if [[ ${1:-} == --holdout || ${1:-} == --acquire ]]; then
   archive="$root/test-clean.tar.gz"
   if [[ ! -f "$archive" ]]; then
     curl -fsSL --retry 3 https://www.openslr.org/resources/12/test-clean.tar.gz -o "$archive.part"
     mv "$archive.part" "$archive"
+  fi
+  if [[ $1 == --acquire ]]; then
+    uv pip install --python "$py" cmudict==1.1.3
+    render_args=("$run" "$worker" "$root/models" "$root/eres2net.onnx" "$archive")
+    "$py" scripts/request_render.py "${render_args[@]}" probe
+    "$py" scripts/request_fit.py freeze "$run" evidence/acquisition/model.json
+    "$py" scripts/request_active.py "$run" evidence/acquisition/contexts.json
+    "$py" scripts/request_render.py "${render_args[@]}" target
+    "$py" scripts/request_report.py "$run" "$root"
+    cat "$run/request-results.md"
+    exit 0
   fi
   "$py" scripts/validate_replacement.py "$archive" "$run" "$worker" "$root/models" "$root/eres2net.onnx"
   "$py" scripts/report_replacement.py "$run"

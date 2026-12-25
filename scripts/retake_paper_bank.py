@@ -102,7 +102,8 @@ def lock(archive, output, *, speakers=SPEAKERS, probes=PROBES, targets=TARGETS,
                                "seconds": seconds, "sha256": sha256(wav)}
             manifest["speakers"][speaker] = clips
     publish_json(output / "bank.json", manifest)
-    print(f"Locked {len(manifest['speakers'])} speakers and 20 recordings in {output}", flush=True)
+    count = sum(len(clips) for clips in manifest['speakers'].values())
+    print(f"Locked {len(manifest['speakers'])} speakers and {count} recordings in {output}", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,43 @@
 # Retake voice enrollment experiment
 
+## Guided sentence acquisition on CPU
+
+This experiment asks which sentence to request **before hearing either candidate recording**. Run the locked eight-speaker comparison on Linux with one command.
+
+```bash
+curl -fsSLo retake.sh https://raw.githubusercontent.com/onepizzateam/public2/main/scripts/bootstrap_public_retake.sh && bash retake.sh --acquire
+```
+
+The runner caches the original [LibriSpeech test-clean archive](https://www.openslr.org/12) by Panayotov et al. and verifies the input checksum. The experiment uses the English [CMU pronunciation dictionary](https://github.com/cmusphinx/cmudict), a frozen Rust MOSS-TTS-Nano CPU worker and 64 renders in four batches of 16. It requires no manual ratings. Generated audio stays in the local run directory.
+
+### Hypothesis and prior work
+
+The question is whether an unread line's expected benefit for a particular speaker can be predicted from that person's first recording and diagnostic failures. [Turetzky and Adi](https://arxiv.org/abs/2610.40372) learn from synthesis outcomes to rank already recorded prompts. [Error-driven ASR personalization](https://arxiv.org/abs/2103.03142) uses phonetic errors to select what to record for recognition training. Retake tests their intersection in frozen-model cloning. Reusing ridge regression, phone alignment or error-directed selection alone carries no priority claim.
+
+### Methods
+
+- **Repair** aligns expected and recognized phone sequences. Each substitution or deletion adds a vote to the missing sound. A candidate can cover each sound twice, with lower weight for sounds already present in the starter. The score divides by estimated speaking time with a four-second floor. The first CMU pronunciation is used. Unknown words contribute no repair votes.
+- **Voiced gain** values a diminishing increase in phone counts, doubling the value of vowels and sonorants. This tests whether voice-bearing sounds carry more information than character coverage.
+- **Paired predictor** fits 17 coefficients from differences between candidate transcripts for the same speaker and starter. The training response is the difference in mean anchor similarity over three speaker encoders and three scoring lines. Each training speaker contributes equal total weight. The prior two panels supply eight training speakers with two starters each. Each starter has three other references for pairwise training. Repeated comparisons do not add independent speakers. The model fixes ridge strength at 16. Earlier data serve as development data only.
+- **Controls** include keeping the starter, always requesting the first alternate C, the exact expectation over both alternatives, new character or phone coverage, and the old character-based probe policy. A swapped starter tests speaker dependence. A perfect probe transcript removes the repair signal. Swapping the starter also changes its transcript.
+- **Exploratory extensions** use either the starter's spectral energy distribution, relative dynamics and speech rate to weight local predictors, or a stop action when there are no substituted or missing phones. Compare acoustic weighting with pooled weights. Compare the stop policy both with requesting from the same users and with the same expected number of randomly assigned requests. The latter averages the marginal outcomes for a uniform subset of the specified size.
+
+### Evaluation boundary
+
+The bank selects candidate pairs within 350 ms and two words of one another using corpus metadata before policy execution. The policy receives text, starter information and probe transcripts. Only scoring uses candidate audio and an independent reference. The simulator replays actual readings. It does not observe behavior in response to newly written scripts. A reserved fifth clip is unused in this version. Two scoring lines per speaker limit generalization.
+
+The primary result is paired minus uniform mean cosine across ERes2Net, CAM++ and WeSpeaker ResNet34-LM. Success requires positive difference, a two-sided exact speaker sign-flip p below .05 and no increase in Whisper WER. This screen does not establish statistical noninferiority for WER. The same three encoder families define training and evaluation. They may share data and [miss rhythmic aspects of identity](https://arxiv.org/abs/2507.02176). Zipformer provides a second transcription. Secondary comparisons are descriptive.
+
+The [frozen decisions](evidence/acquisition/frozen.json) and [secondary choices](evidence/acquisition/secondary.json) record the original Windows CPU run. Absolute timings and numerical values can vary by platform. The latter choices were saved during rendering, before scoring. Reproduction uses the frozen training parameters and recomputes the requests.
+
+To refit from earlier local runs, place the development bank under `DATA/paper-bank-final`, its scored run under `DATA/paper-moss-scored`, and the previous holdout run under `DATA/replacement-v1`. Both runs need the automatic voice benchmarks below. Use the CPU Python environment with `cmudict==1.1.3`. For a new run directory containing only the bank and starter probes, run the following before scoring.
+
+```bash
+python scripts/request_fit.py train DATA model.json
+python scripts/request_fit.py freeze RUN model.json
+python scripts/request_active.py RUN contexts.json --train-from DATA
+```
+
 The default Linux command builds the Rust MOSS-TTS-Nano worker and runs the CPU experiment. It uses ONNX Runtime, CPU int8 Whisper and ERes2Net. Use a CPU machine with Git, curl, writable storage, a C/C++ toolchain, pkg-config and OpenSSL development headers. On Debian or Ubuntu, the script can install missing build prerequisites when run as root.
 
 ```bash

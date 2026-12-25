@@ -1,0 +1,55 @@
+{
+  "decisions": {
+    "6829": {
+      "acoustic": "c",
+      "pooled": "c",
+      "ask": false,
+      "active": "a"
+    },
+    "2830": {
+      "acoustic": "d",
+      "pooled": "d",
+      "ask": true,
+      "active": "d"
+    },
+    "4446": {
+      "acoustic": "d",
+      "pooled": "d",
+      "ask": false,
+      "active": "a"
+    },
+    "1320": {
+      "acoustic": "c",
+      "pooled": "c",
+      "ask": false,
+      "active": "a"
+    },
+    "5142": {
+      "acoustic": "d",
+      "pooled": "d",
+      "ask": true,
+      "active": "c"
+    },
+    "6930": {
+      "acoustic": "c",
+      "pooled": "c",
+      "ask": true,
+      "active": "c"
+    },
+    "8455": {
+      "acoustic": "c",
+      "pooled": "c",
+      "ask": true,
+      "active": "c"
+    },
+    "8463": {
+      "acoustic": "d",
+      "pooled": "d",
+      "ask": false,
+      "active": "a"
+    }
+  },
+  "primary": "b8409264cb134761fb1d8bd2308101a4a992e37e2533bc1dfdf593e4718fc7de",
+  "rule": "Ask for the phone repair line on probe phone substitution or deletion. Otherwise stop. Compare to the same expected number of random requests.",
+  "label": "Exploratory, specified during rendering before scoring"
+}

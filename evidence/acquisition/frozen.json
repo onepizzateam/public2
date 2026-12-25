@@ -1,0 +1,366 @@
+{
+  "bank": "129c1b118c10a361d0b9d36eb46331cc083442a6a2c83aabdcb301056b92d109",
+  "probes": "179daad4066991d0ab31437b531fe4f88963fed997b9188906429374ac05d51d",
+  "model": {
+    "weights": [
+      0.033859905928988764,
+      0.00040287167706839686,
+      0.0030996655379097013,
+      -0.003623609088236215,
+      -0.08621546992775374,
+      0.003131576122619151,
+      -0.0356318707812276,
+      0.0006643295542802561,
+      -0.003416028545799784,
+      -0.04341268424505849,
+      -0.04975114974577664,
+      0.1109223593235497,
+      -0.0381575988919072,
+      -0.19224106142502234,
+      -0.10035035402764345,
+      -0.058493372100824975,
+      -0.03768667590819229
+    ],
+    "training_speakers": [
+      "1089",
+      "1284",
+      "1995",
+      "1580",
+      "61",
+      "237",
+      "260",
+      "5683"
+    ],
+    "cv_delta_vs_uniform": {
+      "1089": {
+        "paired": 0.0,
+        "repair": 0.020390894408193472,
+        "voiced_gain": -0.040781788816386944
+      },
+      "1284": {
+        "paired": 0.03481867518291529,
+        "repair": 0.0,
+        "voiced_gain": 0.03481867518291529
+      },
+      "1995": {
+        "paired": -0.0024453906510513435,
+        "repair": -0.0012226953255256717,
+        "voiced_gain": -0.0024453906510513435
+      },
+      "1580": {
+        "paired": 0.0,
+        "repair": 0.0,
+        "voiced_gain": 0.0
+      },
+      "61": {
+        "paired": 0.0,
+        "repair": 0.010995512527484444,
+        "voiced_gain": 0.021991025054968888
+      },
+      "237": {
+        "paired": -0.008531881547775177,
+        "repair": 0.0,
+        "voiced_gain": 0.0
+      },
+      "260": {
+        "paired": 0.016212552907672373,
+        "repair": -0.008106276453836186,
+        "voiced_gain": -0.016212552907672373
+      },
+      "5683": {
+        "paired": 0.024444133848673527,
+        "repair": 0.0,
+        "voiced_gain": -0.024444133848673527
+      }
+    },
+    "cv_means": {
+      "paired": 0.008062261217554333,
+      "repair": 0.002757179394539507,
+      "voiced_gain": -0.0033842707482375015
+    },
+    "description": "Within-speaker paired ridge. Equal speaker weights, alpha 16. Response is mean ERes2Net, CAM++ and ResNet34-LM anchor cosine. CV ties average alternatives. No test labels or candidate acoustics."
+  },
+  "policy_sha256": "ac3a7d90800216d630d6331fb5102dea512cd119e8300948a8d9a7a289a1cfa4",
+  "decisions": {
+    "6829": {
+      "choices": {
+        "keep": "a",
+        "fixed": "c",
+        "coverage": "c",
+        "original": "c",
+        "phone_coverage": "c",
+        "repair": "c",
+        "voiced_gain": "d",
+        "paired": "d",
+        "swapped": "d",
+        "no_errors": "d"
+      },
+      "scores": {
+        "phone_coverage": {
+          "c": 11,
+          "d": 10
+        },
+        "repair": {
+          "c": 0.0,
+          "d": 0.0
+        },
+        "voiced_gain": {
+          "c": 5.368434558289279,
+          "d": 5.64669486206046
+        },
+        "paired": {
+          "c": -0.041366105080674606,
+          "d": -0.03303625240046562
+        }
+      },
+      "selection_ms": 812.2527000086848
+    },
+    "2830": {
+      "choices": {
+        "keep": "a",
+        "fixed": "c",
+        "coverage": "d",
+        "original": "d",
+        "phone_coverage": "d",
+        "repair": "d",
+        "voiced_gain": "d",
+        "paired": "d",
+        "swapped": "c",
+        "no_errors": "d"
+      },
+      "scores": {
+        "phone_coverage": {
+          "c": 3,
+          "d": 6
+        },
+        "repair": {
+          "c": 2.6900756869860882,
+          "d": 2.7125529236754775
+        },
+        "voiced_gain": {
+          "c": 4.25832388386382,
+          "d": 4.389436894134155
+        },
+        "paired": {
+          "c": 0.04250979722832329,
+          "d": 0.0572802416434599
+        }
+      },
+      "selection_ms": 0.8613999816589057
+    },
+    "4446": {
+      "choices": {
+        "keep": "a",
+        "fixed": "c",
+        "coverage": "d",
+        "original": "d",
+        "phone_coverage": "d",
+        "repair": "d",
+        "voiced_gain": "d",
+        "paired": "d",
+        "swapped": "d",
+        "no_errors": "d"
+      },
+      "scores": {
+        "phone_coverage": {
+          "c": 4,
+          "d": 7
+        },
+        "repair": {
+          "c": 0.0,
+          "d": 0.0
+        },
+        "voiced_gain": {
+          "c": 4.4532299923219325,
+          "d": 4.810804819731561
+        },
+        "paired": {
+          "c": -0.0591593578536668,
+          "d": -0.03201447159908304
+        }
+      },
+      "selection_ms": 1.7740000039339066
+    },
+    "1320": {
+      "choices": {
+        "keep": "a",
+        "fixed": "c",
+        "coverage": "d",
+        "original": "d",
+        "phone_coverage": "d",
+        "repair": "d",
+        "voiced_gain": "d",
+        "paired": "c",
+        "swapped": "c",
+        "no_errors": "c"
+      },
+      "scores": {
+        "phone_coverage": {
+          "c": 6,
+          "d": 7
+        },
+        "repair": {
+          "c": 0.0,
+          "d": 0.0
+        },
+        "voiced_gain": {
+          "c": 4.544598685539582,
+          "d": 4.6146530818252085
+        },
+        "paired": {
+          "c": -0.026703268004341363,
+          "d": -0.03598118925718577
+        }
+      },
+      "selection_ms": 0.9608000109437853
+    },
+    "5142": {
+      "choices": {
+        "keep": "a",
+        "fixed": "c",
+        "coverage": "d",
+        "original": "d",
+        "phone_coverage": "d",
+        "repair": "c",
+        "voiced_gain": "c",
+        "paired": "d",
+        "swapped": "d",
+        "no_errors": "d"
+      },
+      "scores": {
+        "phone_coverage": {
+          "c": 4,
+          "d": 6
+        },
+        "repair": {
+          "c": 0.37469375990776776,
+          "d": 0.29605819658264254
+        },
+        "voiced_gain": {
+          "c": 4.6139417010483825,
+          "d": 4.487523652453006
+        },
+        "paired": {
+          "c": -0.03452722335639605,
+          "d": -0.022619376455182416
+        }
+      },
+      "selection_ms": 2.187999984016642
+    },
+    "6930": {
+      "choices": {
+        "keep": "a",
+        "fixed": "c",
+        "coverage": "d",
+        "original": "d",
+        "phone_coverage": "d",
+        "repair": "c",
+        "voiced_gain": "c",
+        "paired": "c",
+        "swapped": "c",
+        "no_errors": "c"
+      },
+      "scores": {
+        "phone_coverage": {
+          "c": 7,
+          "d": 7
+        },
+        "repair": {
+          "c": 0.12264260094874464,
+          "d": 0.0
+        },
+        "voiced_gain": {
+          "c": 5.51167153731051,
+          "d": 5.03454752655126
+        },
+        "paired": {
+          "c": -0.03788061261629215,
+          "d": -0.058320822176539895
+        }
+      },
+      "selection_ms": 1.5202999929897487
+    },
+    "8455": {
+      "choices": {
+        "keep": "a",
+        "fixed": "c",
+        "coverage": "d",
+        "original": "d",
+        "phone_coverage": "d",
+        "repair": "c",
+        "voiced_gain": "c",
+        "paired": "d",
+        "swapped": "d",
+        "no_errors": "d"
+      },
+      "scores": {
+        "phone_coverage": {
+          "c": 4,
+          "d": 5
+        },
+        "repair": {
+          "c": 0.2231520223152022,
+          "d": 0.2049355306976347
+        },
+        "voiced_gain": {
+          "c": 3.4851337000679474,
+          "d": 3.472253074156552
+        },
+        "paired": {
+          "c": -0.049149071162689774,
+          "d": -0.03993230277414842
+        }
+      },
+      "selection_ms": 1.0086999973282218
+    },
+    "8463": {
+      "choices": {
+        "keep": "a",
+        "fixed": "c",
+        "coverage": "d",
+        "original": "d",
+        "phone_coverage": "d",
+        "repair": "d",
+        "voiced_gain": "c",
+        "paired": "d",
+        "swapped": "d",
+        "no_errors": "d"
+      },
+      "scores": {
+        "phone_coverage": {
+          "c": 9,
+          "d": 11
+        },
+        "repair": {
+          "c": 0.0,
+          "d": 0.0
+        },
+        "voiced_gain": {
+          "c": 5.831665530054184,
+          "d": 5.29292837400692
+        },
+        "paired": {
+          "c": -0.05031565369725696,
+          "d": -0.037799560280426824
+        }
+      },
+      "selection_ms": 2.0336000015959144
+    }
+  },
+  "primary": "paired minus uniform in speaker-mean three-encoder cosine",
+  "guardrail": "Whisper word error rate must not increase over uniform",
+  "controls": [
+    "fixed",
+    "coverage",
+    "phone_coverage",
+    "original",
+    "keep"
+  ],
+  "secondary": [
+    "repair",
+    "voiced_gain",
+    "swapped",
+    "no_errors"
+  ],
+  "inference": "Exact two-sided sign-flip test, one contrast per speaker, alpha .05"
+}
