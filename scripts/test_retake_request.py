@@ -5,9 +5,28 @@ import numpy as np
 from request_policy import decide, error_counts, fit
 from request_active import profile
 from request_report import sign_flip, secondary_summary, summarize
+from request_limits import limits
+from suggest_request import suggest
+from request_backup import retry
 
 
 class RequestTests(unittest.TestCase):
+    def test_fast_skips_probe_weight(self):
+        weights = np.zeros(17)
+        weights[0] = 9999
+        args = ('I will be home soon.',4.7,['Red jacket here.', 'The garden is full of flowers.'])
+        self.assertEqual(suggest(weights,*args)['score_gap'],0.)
+        with self.assertRaises(ValueError):
+            suggest(weights,args[0],-1,args[2])
+
+    def test_backup_selection_excludes_scoring_recognizer(self):
+        row = dict(errors=1,words=2,zip_errors=0,eres=.2)
+        backup = dict(row,zip_errors=2)
+        a = [('go now','go',row)]
+        b = [('go now','go now',backup)]
+        self.assertEqual(retry(a,b)['zip_wer'],1.)
+        self.assertEqual(retry(a,a)['ask'],0.)
+
     def test_homophones_and_deletions(self):
         self.assertFalse(error_counts(['The ferry leaves'],[{'transcript':'the fairy leaves'}]))
         gaps = error_counts(['The ferry leaves'],[{'transcript':'the ferry'}])
@@ -53,3 +72,11 @@ class RequestTests(unittest.TestCase):
         decisions['1']['choices']['paired'] = 'a'
         with self.assertRaises(ValueError):
             summarize(decisions,scores)
+
+    def test_oracle_obeys_error_limit(self):
+        cells = dict(c=dict(sim=.5,wer=.1,zip_wer=.2),d=dict(sim=.3,wer=.0,zip_wer=.3))
+        out = limits({'x':cells,'y':cells},dict(wer=.05,zip_wer=.25))
+        self.assertEqual(out['assignments'],4)
+        self.assertEqual(out['eligible_both'],2)
+        self.assertAlmostEqual(out['best_both'],.4)
+        self.assertEqual(out['best_unrestricted'],.5)

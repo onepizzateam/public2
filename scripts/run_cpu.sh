@@ -70,7 +70,9 @@ if [[ ${1:-} == --holdout || ${1:-} == --acquire ]]; then
     "$py" scripts/request_active.py "$run" evidence/acquisition/contexts.json
     "$py" scripts/request_render.py "${render_args[@]}" target
     "$py" scripts/request_report.py "$run" "$root"
+    "$py" scripts/request_limits.py "$run"
     cat "$run/request-results.md"
+    cat "$run/hindsight.md"
     exit 0
   fi
   "$py" scripts/validate_replacement.py "$archive" "$run" "$worker" "$root/models" "$root/eres2net.onnx"

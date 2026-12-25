@@ -2,6 +2,22 @@
 
 ## Guided sentence acquisition on CPU
 
+**Decision.** Keep the first recording by default. If another read is already wanted, the paired model is a promising inexpensive way to choose the next line. No evidence supports replacing the starter automatically.
+
+On [eight new voices](evidence/acquisition/request-results.md), the learned request reached 0.3861 mean similarity versus 0.3750 for uniform, 0.3800 for coverage and 0.3633 for fixed replacement. It won against uniform for five of eight speakers. The primary criterion failed (two-sided p = 0.4531). Keeping the starter scored 0.4137 with 2.50% Whisper WER, compared with 10.00% for paired. Even the [best possible forced choices](evidence/acquisition/hindsight.md) in this small pool fell short of keeping the starter on mean similarity.
+
+The [three-panel exploratory analysis](evidence/acquisition/value.md) refits the ranker on two panels and evaluates the third. Paired beat uniform on mean similarity in each fold. The learned stopping policies performed poorly. Dropping the diagnostic error feature changed zero of 24 starter decisions. This permits skipping a median 22.21 seconds of probe synthesis on the eight-speaker machine run. It also weakens the case for the current feedback mechanism. A separate [backup replay](evidence/acquisition/backup.md) found a fixed alternate slightly better than paired on independent transcription error. These follow-up analyses reuse panels already seen during design.
+
+### Fast sentence selection
+
+Use the CPU Python environment with `cmudict==1.1.3` installed. The following entirely local example takes a starter transcript, its duration in seconds and two proposed lines. It returns the recommended text, zero-based index and an uncalibrated score gap. It does not decide whether another recording is needed. Use comparable English lines in the 4–6 second range.
+
+```bash
+python scripts/suggest_request.py evidence/acquisition/model.json "We took the last train home after dinner." 4.8 "The morning rain left silver drops along the railing." "They packed six blue jackets before the bus arrived."
+```
+
+### Reproduce the experiment
+
 This experiment asks which sentence to request **before hearing either candidate recording**. Run the locked eight-speaker comparison on Linux with one command.
 
 ```bash
@@ -36,6 +52,14 @@ To refit from earlier local runs, place the development bank under `DATA/paper-b
 python scripts/request_fit.py train DATA model.json
 python scripts/request_fit.py freeze RUN model.json
 python scripts/request_active.py RUN contexts.json --train-from DATA
+```
+
+For the exploratory analyses, place the completed acquisition run under `DATA/request-v2` with the earlier runs in the layout above. Cache `eres2net.onnx` and `zipformer-small.tar.bz2` in `DATA` or allow the scripts to download them. The earlier runs need the completion benchmark transcript caches. Run the following from the repository root.
+
+```bash
+python scripts/request_signal.py DATA
+python scripts/request_value.py DATA
+python scripts/request_backup.py DATA
 ```
 
 The default Linux command builds the Rust MOSS-TTS-Nano worker and runs the CPU experiment. It uses ONNX Runtime, CPU int8 Whisper and ERes2Net. Use a CPU machine with Git, curl, writable storage, a C/C++ toolchain, pkg-config and OpenSSL development headers. On Debian or Ubuntu, the script can install missing build prerequisites when run as root.
